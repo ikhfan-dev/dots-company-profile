@@ -1,9 +1,116 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Sora', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+:root {
+    --bg-canvas: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F1F5F9;
+    --text-primary: #0F172A;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --brand-primary: #00007F;
+    --brand-primary-hover: #00005C;
+    --brand-on-primary: #FFFFFF;
+    --accent-signal: #B91C1C;
+    --accent-signal-surface: #FEF2F2;
+    --border-subtle: #CBD5E1;
+    --border-control: #64748B;
+    --focus-ring: #00007F;
+    --nav-scrolled: rgba(248, 250, 252, 0.92);
+}
+
+html.dark {
+    --bg-canvas: #0B1120;
+    --bg-surface: #111827;
+    --bg-subtle: #1E293B;
+    --text-primary: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --brand-primary: #93C5FD;
+    --brand-primary-hover: #BFDBFE;
+    --brand-on-primary: #0B1120;
+    --accent-signal: #FCA5A5;
+    --accent-signal-surface: rgba(185, 28, 28, 0.18);
+    --border-subtle: #334155;
+    --border-control: #64748B;
+    --focus-ring: #93C5FD;
+    --nav-scrolled: rgba(11, 17, 32, 0.92);
+}
+
+@layer base {
+    body {
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select,
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    [role='tab']:not([aria-disabled='true']),
+    [role='switch']:not([aria-disabled='true']) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled,
+    textarea:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    a[href]:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible,
+    [role='tab']:focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+    }
+}
+
+@keyframes marquee {
+    0% {
+        transform: translateX(0%);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 34s linear infinite;
+}
+
+.animate-marquee:hover,
+.animate-marquee.is-paused {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-marquee {
+        animation: none !important;
+        flex-wrap: wrap;
+        width: auto;
+    }
 }

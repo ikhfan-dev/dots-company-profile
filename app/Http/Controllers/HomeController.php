@@ -8,36 +8,53 @@ use App\Models\Partner;
 use App\Models\PlatformStep;
 use App\Models\Project;
 use App\Models\SiteSetting;
+use App\Models\Solution;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
+use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function index(Request $request)
+    private const SUPPORTED_LOCALES = ['en', 'id'];
+
+    public function index(Request $request): View
     {
-        $lang = $request->get('lang', session('lang', 'en'));
-        if (in_array($lang, ['en', 'id'])) {
+        $requestedLang = $request->query('lang');
+
+        if (is_string($requestedLang) && in_array($requestedLang, self::SUPPORTED_LOCALES, true)) {
+            $lang = $requestedLang;
             session(['lang' => $lang]);
-            App::setLocale($lang);
         } else {
-            $lang = 'en';
-            App::setLocale('en');
+            $sessionLang = session('lang', 'en');
+            $lang = in_array($sessionLang, self::SUPPORTED_LOCALES, true) ? $sessionLang : 'en';
         }
 
-        $heroSetting = SiteSetting::where('key', 'hero')->first()?->value;
-        $aboutStats = SiteSetting::where('key', 'about_stats')->first()?->value;
-        $contactInfo = SiteSetting::where('key', 'contact_info')->first()?->value;
+        App::setLocale($lang);
+
+        $settings = SiteSetting::whereIn('key', ['hero', 'about_stats', 'contact_info'])
+            ->pluck('value', 'key');
+
+        $heroSetting = $settings->get('hero', []);
+        $aboutStats = $settings->get('about_stats', []);
+        $contactInfo = $settings->get('contact_info', []);
 
         $pillars = CompanyPillar::where('is_active', true)->orderBy('sort_order')->get();
         $capabilities = Capability::where('is_active', true)->orderBy('sort_order')->get();
-        $featuredProject = Project::where('is_featured', true)->where('is_active', true)->first();
-        $otherProjects = Project::where('is_featured', false)->where('is_active', true)->orderBy('sort_order')->get();
+        $solutions = Solution::where('is_active', true)->orderBy('sort_order')->get();
+
+        $featuredProject = Project::where('is_featured', true)
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->first();
+
+        $otherProjects = Project::where('is_active', true)
+            ->when($featuredProject, fn ($query) => $query->where('id', '!=', $featuredProject->id))
+            ->orderBy('sort_order')
+            ->get();
+
         $platformSteps = PlatformStep::orderBy('step_number')->get();
         $partners = Partner::where('is_active', true)->orderBy('sort_order')->get();
-
-        $brochureFiles = array_map(function($path) {
-            return asset('brosur/' . basename($path));
-        }, glob(public_path('brosur/*.jpg')) ?: []);
 
         return view('welcome', compact(
             'lang',
@@ -46,20 +63,21 @@ class HomeController extends Controller
             'contactInfo',
             'pillars',
             'capabilities',
+            'solutions',
             'featuredProject',
             'otherProjects',
             'platformSteps',
-            'partners',
-            'brochureFiles'
+            'partners'
         ));
     }
 
-    public function switchLang($lang)
+    public function switchLang(string $lang): RedirectResponse
     {
-        if (in_array($lang, ['en', 'id'])) {
+        if (in_array($lang, self::SUPPORTED_LOCALES, true)) {
             session(['lang' => $lang]);
             App::setLocale($lang);
         }
-        return redirect()->back();
+
+        return redirect()->route('home');
     }
 }

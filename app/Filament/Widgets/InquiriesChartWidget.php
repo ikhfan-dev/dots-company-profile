@@ -16,15 +16,19 @@ class InquiriesChartWidget extends ChartWidget
 
     protected function getData(): array
     {
-        $months = collect(range(5, 0))->map(function ($i) {
-            $date = Carbon::now()->subMonths($i);
-            $count = Inquiry::whereYear('created_at', $date->year)
-                ->whereMonth('created_at', $date->month)
-                ->count();
+        $startMonth = Carbon::now()->startOfMonth()->subMonths(5);
+
+        $monthlyCounts = Inquiry::where('created_at', '>=', $startMonth)
+            ->get(['created_at'])
+            ->groupBy(fn (Inquiry $inquiry): string => $inquiry->created_at->format('Y-m'))
+            ->map->count();
+
+        $months = collect(range(5, 0))->map(function (int $i) use ($monthlyCounts): array {
+            $date = Carbon::now()->startOfMonth()->subMonths($i);
 
             return [
                 'label' => $date->format('M Y'),
-                'count' => $count,
+                'count' => $monthlyCounts->get($date->format('Y-m'), 0),
             ];
         });
 

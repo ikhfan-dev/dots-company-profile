@@ -31,6 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->profile(EditProfile::class)
             ->brandLogo(fn () => asset('logo.svg'))
+            ->darkModeBrandLogo(fn () => asset('logo-dark.svg'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('logo.svg'))
             ->colors([

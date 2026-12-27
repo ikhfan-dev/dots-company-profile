@@ -18,6 +18,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         'name',
         'email',
         'avatar_url',
+        'is_admin',
         'password',
     ];
 
@@ -30,13 +31,14 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_admin' => 'boolean',
             'password' => 'hashed',
         ];
     }
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return true;
+        return (bool) $this->is_admin;
     }
 
     public function getFilamentAvatarUrl(): ?string

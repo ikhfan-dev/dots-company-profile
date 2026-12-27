@@ -2,18 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Auth\EditProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class UserProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_can_access_edit_profile_page(): void
+    public function test_admin_can_access_edit_profile_page(): void
     {
-        $user = User::factory()->create([
+        $user = User::factory()->admin()->create([
             'email' => 'admin@dotscorporate.com',
         ]);
 
@@ -22,26 +24,30 @@ class UserProfileTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_user_can_update_profile_info_and_password(): void
+    public function test_admin_can_update_profile_info_and_password_via_filament(): void
     {
-        $user = User::factory()->create([
+        $user = User::factory()->admin()->create([
             'name' => 'Original Name',
             'email' => 'admin@dotscorporate.com',
             'password' => Hash::make('password123'),
         ]);
 
-        $user->update([
-            'name' => 'Updated Admin Name',
-            'avatar_url' => 'avatars/profile-avatar.jpg',
-            'password' => Hash::make('newpassword123'),
-        ]);
+        $this->actingAs($user);
 
-        $this->assertDatabaseHas('users', [
-            'id' => $user->id,
-            'name' => 'Updated Admin Name',
-            'avatar_url' => 'avatars/profile-avatar.jpg',
-        ]);
+        Livewire::test(EditProfile::class)
+            ->fillForm([
+                'name' => 'Updated Admin Name',
+                'email' => 'updated-admin@dotscorporate.com',
+                'password' => 'newpassword123',
+                'passwordConfirmation' => 'newpassword123',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
 
-        $this->assertTrue(Hash::check('newpassword123', $user->fresh()->password));
+        $user->refresh();
+
+        $this->assertSame('Updated Admin Name', $user->name);
+        $this->assertSame('updated-admin@dotscorporate.com', $user->email);
+        $this->assertTrue(Hash::check('newpassword123', $user->password));
     }
 }

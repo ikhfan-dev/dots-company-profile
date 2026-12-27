@@ -36,6 +36,8 @@ class PartnerResource extends Resource
 
                         Forms\Components\TextInput::make('website_url')
                             ->label('Website URL')
+                            ->url()
+                            ->nullable()
                             ->placeholder('https://example.com'),
 
                         Forms\Components\FileUpload::make('logo')

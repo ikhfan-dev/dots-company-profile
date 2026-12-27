@@ -70,6 +70,10 @@ class InquiryResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->actions([
                 Actions\ViewAction::make(),
+                Actions\Action::make('toggleRead')
+                    ->label(fn (Inquiry $record): string => $record->is_read ? 'Mark Unread' : 'Mark Read')
+                    ->icon(fn (Inquiry $record): string => $record->is_read ? 'heroicon-o-envelope' : 'heroicon-o-envelope-open')
+                    ->action(fn (Inquiry $record) => $record->update(['is_read' => ! $record->is_read])),
                 Actions\DeleteAction::make(),
             ])
             ->bulkActions([

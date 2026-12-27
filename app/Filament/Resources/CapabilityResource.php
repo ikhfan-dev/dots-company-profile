@@ -57,7 +57,7 @@ class CapabilityResource extends Resource
 
                         Forms\Components\TextInput::make('icon')
                             ->label('Icon Identifier')
-                            ->default('sparkles'),
+                            ->default('cpu'),
 
                         Forms\Components\TextInput::make('sort_order')
                             ->numeric()

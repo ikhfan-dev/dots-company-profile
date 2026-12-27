@@ -60,6 +60,23 @@ class ProjectResource extends Resource
                         Forms\Components\TagsInput::make('tags')
                             ->label('Tags (e.g. Hikvision Integrated, Cloud Sync)'),
 
+                        Forms\Components\FileUpload::make('image_path')
+                            ->label('Project Showcase Image')
+                            ->image()
+                            ->disk('public')
+                            ->directory('projects')
+                            ->visibility('public'),
+
+                        Forms\Components\Repeater::make('points.id')
+                            ->label('Poin Unggulan (ID)')
+                            ->simple(Forms\Components\TextInput::make('point')->required())
+                            ->defaultItems(0),
+
+                        Forms\Components\Repeater::make('points.en')
+                            ->label('Highlight Points (EN)')
+                            ->simple(Forms\Components\TextInput::make('point')->required())
+                            ->defaultItems(0),
+
                         Forms\Components\TextInput::make('icon')
                             ->label('Icon Name')
                             ->default('car-front'),
